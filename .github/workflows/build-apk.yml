@@ -1,0 +1,35 @@
+name: Build SPEC APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        run: |
+          curl -L "https://raw.githubusercontent.com/SHANRUKJITH/Spec-/main/SPEC_Android_v1_6_Controlled_Self_Improvement.zip" -o spec.zip
+          unzip spec.zip
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK
+        working-directory: SPEC_Android
+        run: gradle assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SPEC-Android-APK
+          path: SPEC_Android/app/build/outputs/apk/debug/*.apk
